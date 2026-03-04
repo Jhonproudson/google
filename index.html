@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>YOU GOT HACKED</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #000;
+    color: #0f0;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.1rem;
+    overflow: hidden;
+    cursor: default;
+    user-select: none;
+  }
+
+  #terminal {
+    padding: 1.2rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+    height: 100vh;
+    box-sizing: border-box;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  #terminal::-webkit-scrollbar { display: none; }
+
+  .blink {
+    animation: blink 1.1s step-end infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  .line {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition: all 0.4s ease-out;
+  }
+</style>
+</head>
+<body>
+
+<div id="terminal"></div>
+
+<script>
+// ────────────────────────────────────────────────
+const lines = [
+  "Initializing rootkit bypass module... OK",
+  "Loading kernel exploit chain... DONE",
+  "Bypassing Secure Boot.................... [SUCCESS]",
+  "",
+  "Scanning system drives...",
+  "→ C:\\Windows\\System32\\config\\SAM",
+  "→ C:\\Windows\\System32\\config\\SYSTEM",
+  "→ /etc/shadow (WSL detected)",
+  "Hashdump extraction → 100%",
+  "",
+  "Establishing C2 connection to 185.43.220[.]redacted",
+  "AES-256 tunnel established",
+  "Uploading session tokens...",
+  "browser_cookies.bin .............. 4.8 MB / 4.8 MB",
+  "passwords.kdbx ................... 12.1 MB / 12.1 MB",
+  "",
+  "Enumerating network interfaces...",
+  "eth0    192.168.1.137     UP",
+  "wlan0   10.13.37.89       UP",
+  "tun0    172.16.99.2       UP (VPN active)",
+  "",
+  "Privilege escalation → NT AUTHORITY\\SYSTEM",
+  "UAC bypass via fodhelper.exe .......... OK",
+  "SeDebugPrivilege enabled",
+  "",
+  "Dumping LSASS memory → lsass.dmp (248 MB)",
+  "Credential extraction complete",
+  "→ buddy09@proton.me / P@ssw0rd2026!",
+  "→ creditcard: 4532 xxxx xxxx 9281 (exp 09/28)",
+  "",
+  "Installing persistence (scheduled task)... DONE",
+  "Creating backdoor user: buddy09$",
+  "Adding to Administrators group... OK",
+  "",
+  "Exfiltrating Desktop / Documents / Downloads",
+  "Upload speed: 12.4 MB/s",
+  "Remaining: 47.3 GB / ETA 1h 04m",
+  "",
+  "System fully compromised.",
+  "All antivirus services disabled.",
+  "Windows Defender real-time protection → OFF",
+  "",
+  "YOU GOT HACKED BY buddy09",
+  "All your base are belong to us :)",
+  "",
+  "Press P to rage-quit this prank (quietly)"
+];
+
+let currentLine = 0;
+const terminal = document.getElementById('terminal');
+let canExit = false;
+
+// ──── Type line with delay ──────────────────────────────────────
+function typeLine(text, callback) {
+  const div = document.createElement('div');
+  div.className = 'line';
+  terminal.appendChild(div);
+
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < text.length) {
+      div.textContent += text[i];
+      i++;
+      terminal.scrollTop = terminal.scrollHeight;
+    } else {
+      clearInterval(interval);
+      div.classList.add('revealed');
+      setTimeout(callback, 400);
+    }
+  }, 30 + Math.random() * 40);
+}
+
+// ──── Process next line ─────────────────────────────────────────
+function next() {
+  if (currentLine >= lines.length) {
+    terminal.innerHTML += '<div class="blink">_</div>';
+    return;
+  }
+
+  const txt = lines[currentLine];
+  currentLine++;
+
+  // empty line = faster pause
+  if (txt.trim() === '') {
+    const br = document.createElement('div');
+    br.innerHTML = '<br>';
+    terminal.appendChild(br);
+    setTimeout(next, 600);
+    return;
+  }
+
+  typeLine(txt, () => {
+    setTimeout(next, txt.length > 40 ? 800 : 1200);
+  });
+}
+
+// Start the show
+setTimeout(next, 800);
+
+// ──── Fullscreen on click anywhere ──────────────────────────────
+document.addEventListener('click', () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(()=>{});
+  }
+});
+
+// ──── Disable right-click ───────────────────────────────────────
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// ──── Before unload warning (the annoying part) ─────────────────
+window.addEventListener('beforeunload', function(e) {
+  if (!canExit) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+// ──── Secret escape: press P ────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key.toLowerCase() === 'p') {
+    canExit = true;
+    terminal.innerHTML += '\n\n> Prank exit unlocked. You may now close/refresh.\n';
+    terminal.scrollTop = terminal.scrollHeight;
+  }
+});
+
+// Prevent accidental drag-select mess
+document.addEventListener('selectstart', e => e.preventDefault());
+
+</script>
+</body>
+</html>
